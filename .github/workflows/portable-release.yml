@@ -1,0 +1,51 @@
+name: Windows portable release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Electron and build input helper
+        shell: cmd
+        run: |
+          npm.cmd install
+          node build.cjs
+          node --test motion.test.cjs
+      - name: Prepare portable application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $portable = Join-Path $env:RUNNER_TEMP 'vienvicious-pet-windows'
+          New-Item -ItemType Directory -Path $portable -Force | Out-Null
+          Copy-Item -Path 'node_modules/electron/dist/*' -Destination $portable -Recurse
+          $app = Join-Path $portable 'resources/app'
+          New-Item -ItemType Directory -Path $app -Force | Out-Null
+          @('package.json','main.cjs','preload.cjs','motion.cjs','input.exe','layered-test.html','layered-test.js','style.css','music-base.png','blink1.png','blink2.png','blink3.png','blink4.png','layer-fist.png','vienvicious_char_sheet.png') | ForEach-Object { Copy-Item -LiteralPath $_ -Destination $app }
+          Copy-Item -LiteralPath 'README.md','NEXT_STEPS.md' -Destination $portable
+          Set-Content -LiteralPath (Join-Path $portable 'VienviciousPet.cmd') -Encoding Ascii -Value @('@echo off','start "" "%~dp0electron.exe" "%~dp0resources\app"')
+          Compress-Archive -Path (Join-Path $portable '*') -DestinationPath 'vienvicious-pet-windows.zip'
+      - name: Publish or update preview release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release view preview-windows 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload preview-windows vienvicious-pet-windows.zip --clobber
+          } else {
+            gh release create preview-windows vienvicious-pet-windows.zip --title 'Windows 시험 버전' --notes '현재 시험 상태의 Windows 포터블 버전입니다. 압축을 풀고 VienviciousPet.cmd를 실행하세요. 자세한 내용과 알려진 제한은 README를 확인하세요.' --prerelease
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
+
