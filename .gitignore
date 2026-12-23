@@ -1,0 +1,7 @@
+node_modules/
+input.exe
+test-profile/
+profile/
+dist/
+*.log
+*.zip

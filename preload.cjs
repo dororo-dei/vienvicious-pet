@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');const on=(ch,fn)=>ipcRenderer.on(ch,(_e,d)=>fn(d));contextBridge.exposeInMainWorld('pet',{ready:()=>ipcRenderer.send('pet:ready'),keys:f=>on('motion:keys',f),cursor:f=>on('motion:cursor',f),paused:f=>on('motion:pause',f),keyboard:f=>on('motion:keyboard',f)});

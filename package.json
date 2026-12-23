@@ -1,0 +1,14 @@
+{
+  "name": "vienvicious-pet",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "npm run build && electron .",
+    "test": "node --test motion.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}
