@@ -17,11 +17,18 @@ jobs:
         with:
           node-version: '22'
       - name: Install Electron and build input helper
-        shell: cmd
+        shell: pwsh
         run: |
-          npm.cmd install
+          npm.cmd install --include=dev
+          if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
+          if (-not (Test-Path 'node_modules/electron/dist/electron.exe')) {
+            node node_modules/electron/install.js
+            if ($LASTEXITCODE -ne 0) { throw 'Electron download failed' }
+          }
           node build.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Input helper build failed' }
           node --test motion.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
       - name: Prepare portable application
         shell: pwsh
         run: |
@@ -41,6 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $ErrorActionPreference = 'Continue'
           gh release view preview-windows 2>$null
           if ($LASTEXITCODE -eq 0) {
             gh release upload preview-windows vienvicious-pet-windows.zip --clobber

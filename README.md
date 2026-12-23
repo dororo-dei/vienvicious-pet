@@ -26,7 +26,7 @@ Windows 포터블 파일이 준비된 경우 저장소의 **Releases → Windows
 
 ## 이 PC에서 다시 켜기
 
-이미 `VienviciousPet`의 독립 Electron 런타임이 설치된 PC에서는 이 폴더의 **start-local.cmd**를 더블클릭합니다. `input.exe`가 없으면 Node.js와 Windows C# 컴파일러로 생성합니다. 기존 런타임이 없는 다른 PC에서는 위의 GitHub 설치 방법을 사용하세요. 자동 시작은 설정하지 않습니다.
+이 PC의 소스 폴더에서는 **start-local.cmd**를 더블클릭합니다. 기존 `VienviciousPet`의 독립 Electron 런타임을 사용하며, `input.exe`가 없으면 Node.js와 Windows C# 컴파일러로 생성합니다. 포터블 압축파일을 받았다면 압축을 푼 폴더의 **VienviciousPet.cmd**를 실행합니다. 자동 시작은 설정하지 않습니다.
 
 ## 개인정보와 현재 제한
 
@@ -35,3 +35,4 @@ Windows 입력 도우미는 키를 누른 활동 여부와 마우스 버튼 상�
 아주 짧은 키 입력이나 동시에 누른 키는 각각의 건반 동작으로 표시되지 않을 수 있습니다. 기존 앱과 분리된 프로필을 사용합니다. 움직임은 독립 2D 레이어 방식이며 Live2D Cubism 모델이나 SDK를 포함하지 않습니다. 다른 펫 앱의 리소스를 포함하지 않습니다.
 
 원본 시트와 맞춰야 할 후속 항목은 [NEXT_STEPS.md](NEXT_STEPS.md)를 참고하세요.
+
